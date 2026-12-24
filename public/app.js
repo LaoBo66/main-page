@@ -534,7 +534,6 @@ async function init() {
   } catch {
     state.info = null;
   }
-  await loadHistory();
   elements.shareInput.focus();
 }
 
