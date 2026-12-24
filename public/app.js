@@ -296,13 +296,13 @@ function setFinishedView(job) {
   elements.successPanel.hidden = false;
   setPreviewState("done");
   elements.savedFilename.textContent = job.filename || "原片已保存";
-  elements.savedMeta.textContent = isMobileDevice
-    ? (job.kind === "images" ? `${job.totalCount} 张原图与文案 · 请在浏览器下载列表查看` : `${formatBytes(job.total)} · 已下载到手机`)
-    : (job.kind === "images" ? `${job.totalCount} 张原图与文案 · ${formatBytes(job.total)} · 已保存到下载文件夹` : `${formatBytes(job.total)} · 已保存到下载文件夹`);
+  elements.savedMeta.textContent = job.kind === "images"
+    ? `${job.totalCount} 张原图与文案 · ${formatBytes(job.total)} · 浏览器下载`
+    : `${formatBytes(job.total)} · 浏览器下载`;
   if (job.kind !== "images" && job.id) {
     const link = document.createElement("a");
     link.href = `/api/jobs/${job.id}/file`;
-    link.textContent = "在手机上保存文件";
+    link.textContent = "下载文件";
     link.className = "primary-button";
     link.download = job.filename || "douyin-video.mp4";
     elements.successPanel.appendChild(link);
@@ -525,7 +525,6 @@ elements.retryInspect.addEventListener("click", inspectShareLink);
 elements.downloadAnother.addEventListener("click", resetForNextDownload);
 elements.dismissError.addEventListener("click", clearError);
 elements.openFolderTop.addEventListener("click", openFolder);
-elements.openFolderResult.addEventListener("click", () => openFileLocation(state.job?.filePath));
 
 async function init() {
   syncInputState();
