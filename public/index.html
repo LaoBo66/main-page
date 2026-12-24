@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f4f0e8">
+    <title>原片 · 抖音原片下载器</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <span class="orb orb-one"></span>
+      <span class="orb orb-two"></span>
+      <span class="grid-lines"></span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="原片首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M8 8.5h16v15H8z" stroke="currentColor" stroke-width="2.2"/>
+            <path d="m13.3 12.2 6.3 3.8-6.3 3.8v-7.6Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>原片</strong>
+          <small>DOUYIN ORIGINAL</small>
+        </span>
+      </a>
+
+      <div class="top-actions">
+        <span class="local-badge">
+          <span class="status-dot"></span>
+          本机处理
+        </span>
+        <button class="quiet-button" id="openFolderTop" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3.5 7.5h6l2-2h9v13h-17v-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          保存文件夹
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-kicker"><span></span> 视频与图文</div>
+        <h1>复制分享链接，<br><em>保存原片。</em></h1>
+        <p>整段分享文案直接粘贴。视频优先保存原片源，图文保存全部原图与文案。</p>
+      </section>
+
+      <section class="studio" aria-label="视频解析与下载">
+        <div class="composer-pane">
+          <div class="pane-heading">
+            <div>
+              <span class="step-label">01 / 分享链接</span>
+              <h2>粘贴抖音分享文案</h2>
+            </div>
+            <span class="shortcut"><kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd></span>
+          </div>
+
+          <div class="input-wrap" id="inputWrap">
+            <textarea
+              id="shareInput"
+              rows="7"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="例如：7.43 复制打开抖音，看看【作者的作品】 https://v.douyin.com/xxxxx/"
+              aria-describedby="inputHint"
+            ></textarea>
+            <button class="clear-input" id="clearInput" type="button" aria-label="清空输入" hidden>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="input-meta">
+            <span id="inputHint">支持 v.douyin.com 短链、作品页链接和完整分享口令</span>
+            <span id="charCount">0 字</span>
+          </div>
+
+          <div class="composer-actions">
+            <button class="secondary-button" id="readClipboard" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 5.5h6M9 5.5V4h6v1.5M8.5 7.5H6v12h12v-12h-2.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M9 11h6M9 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              读取剪贴板
+            </button>
+            <button class="primary-button" id="inspectButton" type="button">
+              <span class="button-label">解析视频</span>
+              <span class="button-spinner" aria-hidden="true"></span>
+              <svg class="button-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="inline-error" id="errorBox" role="alert" hidden>
+            <span class="error-symbol">!</span>
+            <div>
+              <strong>暂时没有解析成功</strong>
+              <p id="errorMessage"></p>
+            </div>
+            <button id="dismissError" type="button" aria-label="关闭提示">×</button>
+          </div>
+        </div>
+
+        <div class="preview-pane" id="previewPane" data-state="empty">
+          <div class="empty-preview" id="emptyPreview">
+            <div class="empty-art" aria-hidden="true">
+              <span class="film-frame frame-back"></span>
+              <span class="film-frame frame-front">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <path d="M17 12h30l6 9v31H11V21l6-9Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="m27 23 15 9-15 9V23Z" fill="currentColor"/>
+                  <path d="M17 12v10h-6M47 12v10h6" stroke="currentColor" stroke-width="2.2"/>
+                </svg>
+              </span>
+            </div>
+            <span class="step-label">02 / 作品预览</span>
+            <h2>解析结果会出现在这里</h2>
+            <p>通常需要几秒钟。确认作品信息后，一键保存到电脑。</p>
+          </div>
+
+          <div class="loading-preview" id="loadingPreview" hidden>
+            <div class="scan-card">
+              <span class="scan-line"></span>
+              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M20 8h24l7 9v39H13V17l7-9Z" stroke="currentColor" stroke-width="2"/>
+                <path d="m28 22 16 10-16 10V22Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <span class="step-label">正在解析</span>
+            <h2 id="loadingTitle">正在读取分享链接</h2>
+            <div class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="result-preview" id="resultPreview" hidden>
+            <div class="cover-shell">
+              <img id="coverImage" alt="" hidden>
+              <div class="cover-fallback" id="coverFallback" aria-hidden="true">
+                <span>原</span>
+              </div>
+              <span class="quality-badge" id="qualityBadge">原画</span>
+            </div>
+
+            <div class="result-copy">
+              <div class="result-main">
+                <div class="result-topline">
+                  <span class="step-label">02 / 作品预览</span>
+                  <span class="parsed-badge">
+                    <span class="status-dot"></span>
+                    已找到可保存的媒体源
+                  </span>
+                </div>
+                <h2 id="videoTitle">抖音视频</h2>
+                <p class="author-line" id="authorLine">作者信息</p>
+              </div>
+              <dl class="facts">
+                <div>
+                  <dt id="resolutionFactLabel">画面</dt>
+                  <dd id="resolutionFact">—</dd>
+                </div>
+                <div>
+                  <dt id="durationFactLabel">时长</dt>
+                  <dd id="durationFact">—</dd>
+                </div>
+                <div>
+                  <dt>大小</dt>
+                  <dd id="sizeFact">—</dd>
+                </div>
+              </dl>
+
+              <div class="download-controls" id="downloadControls">
+                <button class="download-button" id="downloadButton" type="button">
+                  <span class="download-icon">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span>
+                    <strong id="downloadButtonTitle">下载原视频</strong>
+                    <small id="downloadButtonSubtitle">保存 MP4 文件</small>
+                  </span>
+                  <svg class="download-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M5 12h14M14 7l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="progress-panel" id="progressPanel" hidden>
+              <div class="progress-heading">
+                <div>
+                  <span class="step-label">正在保存</span>
+                  <h3 id="progressTitle">连接视频服务器…</h3>
+                </div>
+                <strong id="progressPercent">0%</strong>
+              </div>
+              <div class="progress-track" id="progressTrack">
+                <span id="progressBar"></span>
+              </div>
+              <div class="progress-stats">
+                <span id="progressBytes">准备中</span>
+                <span id="progressSpeed"></span>
+              </div>
+              <div class="progress-footer">
+                <span id="savingPath">保存到本机“下载”文件夹</span>
+                <button class="text-button" id="cancelDownload" type="button">取消下载</button>
+              </div>
+            </div>
+
+            <div class="success-panel" id="successPanel" hidden>
+              <span class="success-check">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="m6 12.5 4 4 8-9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div>
+                <span class="step-label">保存完成</span>
+                <h3 id="savedFilename">视频已保存</h3>
+                <p id="savedMeta">原片已保存到本机</p>
+              </div>
+              <div class="success-actions">
+                <button class="secondary-button compact" id="openFolderResult" type="button">在文件夹中显示</button>
+                <button class="primary-button compact" id="downloadAnother" type="button">下载下一个</button>
+              </div>
+            </div>
+
+            <div class="failed-panel" id="failedPanel" hidden>
+              <div class="failed-copy">
+                <span class="step-label">下载中断</span>
+                <h3 id="failedTitle">视频没有下载完成</h3>
+                <p id="failedMessage"></p>
+              </div>
+              <button class="secondary-button compact" id="retryInspect" type="button">重新解析</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-section">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">最近保存</span>
+            <h2>下载记录</h2>
+          </div>
+          <span class="history-count" id="historyCount">0 条</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">
+            <span class="history-empty-line"></span>
+            <p>下载完成的视频会保留在这里，最多显示最近 30 条。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>原片 1.4</span>
+      <span>视频解析与文件保存均在你的电脑上完成</span>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "douyin-original-downloader",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "本地运行的抖音无水印原视频下载工具",
+  "scripts": {
+    "start": "node src/server.js --open",
+    "serve": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
