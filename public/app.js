@@ -299,6 +299,14 @@ function setFinishedView(job) {
     job.kind === "images"
       ? `${job.totalCount} 张原图与文案 · ${formatBytes(job.total)} · 已保存到本机下载文件夹`
       : `${formatBytes(job.total)} · 已保存到本机下载文件夹`;
+  if (job.kind !== "images" && job.id) {
+    const link = document.createElement("a");
+    link.href = `/api/jobs/${job.id}/file`;
+    link.textContent = "在手机上保存文件";
+    link.className = "primary-button";
+    link.download = job.filename || "douyin-video.mp4";
+    elements.successPanel.appendChild(link);
+  }
 }
 
 function setFailedView(job) {

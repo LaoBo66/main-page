@@ -228,6 +228,16 @@ async function handleApi(request, response, url) {
     return;
   }
 
+  const fileMatch = pathname.match(/^\/api\/jobs\/([a-f0-9-]+)\/file$/i);
+  if (request.method === "GET" && fileMatch) {
+    const job = downloads.get(fileMatch[1]);
+    if (!job?.filePath || job.kind === "images") throw new AppError("下载文件不存在", "FILE_NOT_FOUND", 404);
+    const stat = await fsp.stat(job.filePath);
+    response.writeHead(200, { ...securityHeaders("application/octet-stream"), "content-type": "application/octet-stream", "content-length": stat.size, "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(path.basename(job.filePath))}` });
+    fs.createReadStream(job.filePath).pipe(response);
+    return;
+  }
+
   const cancelMatch = pathname.match(/^\/api\/jobs\/([a-f0-9-]+)\/cancel$/i);
   if (request.method === "POST" && cancelMatch) {
     const job = downloads.cancel(cancelMatch[1]);
