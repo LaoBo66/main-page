@@ -59,6 +59,7 @@ const state = {
   loadingTimers: [],
   info: null
 };
+const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 function showToast(message, duration = 2300) {
   elements.toast.textContent = message;
@@ -295,10 +296,9 @@ function setFinishedView(job) {
   elements.successPanel.hidden = false;
   setPreviewState("done");
   elements.savedFilename.textContent = job.filename || "原片已保存";
-  elements.savedMeta.textContent =
-    job.kind === "images"
-      ? `${job.totalCount} 张原图与文案 · ${formatBytes(job.total)} · 已保存到本机下载文件夹`
-      : `${formatBytes(job.total)} · 已保存到本机下载文件夹`;
+  elements.savedMeta.textContent = isMobileDevice
+    ? (job.kind === "images" ? `${job.totalCount} 张原图与文案 · 请在浏览器下载列表查看` : `${formatBytes(job.total)} · 已下载到手机`)
+    : (job.kind === "images" ? `${job.totalCount} 张原图与文案 · ${formatBytes(job.total)} · 已保存到下载文件夹` : `${formatBytes(job.total)} · 已保存到下载文件夹`);
   if (job.kind !== "images" && job.id) {
     const link = document.createElement("a");
     link.href = `/api/jobs/${job.id}/file`;
@@ -529,6 +529,10 @@ elements.openFolderResult.addEventListener("click", () => openFileLocation(state
 
 async function init() {
   syncInputState();
+  if (isMobileDevice) {
+    elements.openFolderTop.hidden = true;
+    elements.openFolderResult.hidden = true;
+  }
   try {
     state.info = await api("/api/info");
   } catch {
