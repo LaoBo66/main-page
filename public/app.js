@@ -306,6 +306,9 @@ function setFinishedView(job) {
     link.className = "primary-button";
     link.download = job.filename || "douyin-video.mp4";
     elements.successPanel.appendChild(link);
+    if (isMobileDevice) {
+      window.setTimeout(() => link.click(), 250);
+    }
   }
 }
 
